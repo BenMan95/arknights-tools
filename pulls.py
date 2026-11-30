@@ -152,22 +152,37 @@ def simulate_banner(rate_target: float, hard_pity: int) -> int:
 
     return hard_pity
 
+def simulate_banner_code(code):
+    if code == 'c':
+        return simulate_banner(rate_target=0.5, hard_pity=120)
 
-def simulate_all():
-    limited1 = simulate_banner(rate_target=0.7, hard_pity=300)
-    remaining_pity = 300 - limited1
-    limited2 = simulate_banner(rate_target=0.35, hard_pity=remaining_pity)
-    mh1 = simulate_banner(rate_target=0.5, hard_pity=120)
-    mh2 = simulate_banner(rate_target=0.5, hard_pity=120)
-    return limited1 + limited2 + mh1 + mh2
+    if code == 'l2':
+        limited1 = simulate_banner(rate_target=0.70, hard_pity=300)
+        limited2 = simulate_banner(rate_target=0.35, hard_pity=300-limited1)
+        return limited1 + limited2
 
+    if code == 'l1':
+        limited1 = simulate_banner(rate_target=0.70, hard_pity=300)
+        return limited1
+
+    if code == 'ls':
+        limited1 = simulate_banner(rate_target=0.35, hard_pity=300)
+        return limited1
+
+    raise ValueError(f'Invalid banner code: {code}')
+
+def simulate_all(banners):
+    return sum(
+        simulate_banner_code(banner)
+        for banner in banners.split(' ')
+    )
 
 def test_pull_chances():
     samples = 10000
     counts: dict[int, int] = defaultdict(int)
     highest = 0
     for _ in range(samples):
-        pulls = simulate_all()
+        pulls = simulate_all('c l2 c l2')
         counts[pulls] += 1
         highest = max(highest, pulls)
 
@@ -177,13 +192,16 @@ def test_pull_chances():
             cum_sum += counts[pulls]
 
         prob = cum_sum / samples
-        if pulls % 10 == 0 and prob > 0.5 and prob < 0.95:
+
+        in_range = prob > 0.5 and prob < 0.95
+        visible = pulls % 10 == 0 or pulls in [402, 369]
+        if visible and in_range:
             print(f'{pulls} pulls: {prob:.4f}')
 
 
 def test_average_pulls():
     samples = 10000
-    runs = [simulate_all() for _ in range(samples)]
+    runs = [simulate_all('c l2 c l2') for _ in range(samples)]
     average = sum(runs) / samples
     print(f'Average pulls: {average:.4f}')
 
