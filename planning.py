@@ -77,12 +77,12 @@ def main():
     for battle in plan.stages:
         stage_id: str = battle.stageId
         stage_code: str = stage_map[stage_id].code
-        count: int = battle.count
+        count: float = battle.count
         stage_efficiency: StageEfficiency = efficiency_dict[stage_id]
         efficiency: float = stage_efficiency.efficiency
         main_drop: str = stage_efficiency.main_drop
         main_rate = stage_efficiency.main_drop_efficiency / stage_efficiency.efficiency
-        print(f'{stage_id} ({stage_code}) x {count}: {efficiency:.5f} ({main_rate:.1%} {main_drop})')
+        print(f'{stage_code} ({stage_id}) x {count}: {efficiency:.5f} ({main_rate:.1%} {main_drop})')
 
     print()
 
@@ -93,7 +93,7 @@ def main():
         item_id: str = synthesis.target
         item_name: str = item_map[item_id].name_i18n.en
         rarity: int = item_map[item_id].rarity
-        count: int = synthesis.count
+        count: float = synthesis.count
         print(f'{item_name} (T{rarity}) x {count}')
 
 
