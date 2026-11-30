@@ -38,11 +38,12 @@ def expand_codes(codes: list[str]):
 
 
 def calc_stages_efficiency(
-    stage_ids: list[str], timed: bool = True
+    stage_ids: list[str] | None, timed: bool = True
 ) -> dict[str, StageEfficiency]:
-    if len(stage_ids) == 0:
-        logger.info('No stage IDs given, returning blank results...')
-        return {}
+    translations = {
+        '电极单元': 'Electrode Unit',
+        '聚能动力单元': 'Energy Accumulation Motor Unit',
+    }
 
     now: float = time.time() * 1000
     item_dict: dict[str, Item] = get_item_map()
@@ -57,6 +58,10 @@ def calc_stages_efficiency(
     for drop in drop_matrix.matrix:
         drop_name: str = item_dict[drop.itemId].name_i18n.en
         stage_id: str = drop.stageId
+
+        if drop_name in translations:
+            logger.info(f'{stage_id}: {drop_name} translated to {translations[drop_name]}')
+            drop_name = translations[drop_name]
 
         if timed and drop.start and drop.start > now:
             logger.info(f'{stage_id}: {drop_name} skipped (Not started)')
