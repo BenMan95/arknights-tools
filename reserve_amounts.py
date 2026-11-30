@@ -6,8 +6,8 @@ from krooster import get_item_data, get_operator_data
 from models.krooster import Ingredient, ItemDict, OperatorDict
 from utils import cached
 
-SHOP_ITEMS = ['30073', '30083', '30093']
-BIG_NUMBER = 999
+SHOP_ITEMS = ['30073', '30083', '30093', '30103']
+BIG_NUMBER = 9999
 
 
 def _update_dict(
