@@ -82,8 +82,11 @@ def get_item_map() -> dict[str, Item]:
     return {item.itemId: item for item in items.root}
 
 
-def get_drop_matrix(stage_ids: list[str]) -> DropMatrix:
-    assert len(stage_ids) > 0
+def get_drop_matrix(stage_ids: list[str] | None) -> DropMatrix:
+    if stage_ids is None:
+        stage_ids = []
+    elif len(stage_ids) == 0:
+        raise ValueError('stage_ids is empty. To fetch drops of all stages, use None')
 
     logger.info('Loading stage drops matrix...')
     url: str = API_BASE + '/result/matrix'
